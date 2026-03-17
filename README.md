@@ -175,14 +175,3 @@ Browser
       │ (volume) │           │ (volumes)   │
       └──────────┘           └─────────────┘
 ```
-
----
-
-## 🛠️ Troubleshooting
-
-| Masalah | Solusi |
-|---------|--------|
-| Port 8000 sudah dipakai | Ubah `"8000:80"` menjadi `"8080:80"` di docker-compose.yml |
-| MySQL gagal start | Jalankan `docker-compose down -v` lalu `docker-compose up -d` lagi |
-| WordPress tidak bisa konek DB | Tunggu 30 detik, MySQL butuh waktu untuk siap |
-| Redis tidak terdeteksi | Pastikan plugin Redis Object Cache sudah di-Enable |
