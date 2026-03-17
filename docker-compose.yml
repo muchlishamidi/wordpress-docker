@@ -1,0 +1,79 @@
+version: '3.8'
+
+services:
+
+  wordpress:
+    image: wordpress:latest
+    container_name: wordpress_app
+    restart: unless-stopped
+    ports:
+      - "8000:80"
+    environment:
+      WORDPRESS_DB_HOST: mysql:3306          
+      WORDPRESS_DB_NAME: wordpress_db       
+      WORDPRESS_DB_USER: wp_user            
+      WORDPRESS_DB_PASSWORD: wp_password123  
+
+      WORDPRESS_CONFIG_EXTRA: |
+        define('WP_REDIS_HOST', 'redis');
+        define('WP_REDIS_PORT', 6379);
+        define('WP_REDIS_TIMEOUT', 1);
+        define('WP_REDIS_READ_TIMEOUT', 1);
+        define('WP_CACHE', true);
+    depends_on:
+      mysql:
+        condition: service_healthy  
+    volumes:
+      - wordpress_data:/var/www/html
+    networks:
+      - wp_network
+
+
+  mysql:
+    image: mysql:5.7
+    container_name: wordpress_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root_secret123  
+      MYSQL_DATABASE: wordpress_db          
+      MYSQL_USER: wp_user                   
+      MYSQL_PASSWORD: wp_password123        
+    volumes:
+      - mysql_data:/var/lib/mysql           
+    networks:
+      - wp_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot_secret123"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  redis:
+    image: redis:alpine
+    container_name: wordpress_redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes   
+    volumes:
+      - redis_data:/data                     
+    networks:
+      - wp_network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+
+volumes:
+  wordpress_data:
+    driver: local   
+  mysql_data:
+    driver: local   
+  redis_data:
+    driver: local  
+
+
+networks:
+  wp_network:
+    driver: bridge  
